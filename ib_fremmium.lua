@@ -396,6 +396,8 @@ G.Kill = function(I, e)
 	BringEnemy()
 
 	EquipWeapon(_G.SelectWeapon)
+    vim2:CaptureController()
+    vim2:ClickButton1(Vector2.new(851, 158))
 
 	local tool = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool")
 	if not tool then return end
@@ -411,6 +413,8 @@ G.Kill2 = function(I, e)
 			PosMon = (I:GetAttribute("Locked")).Position;
 			BringEnemy();
 			EquipWeapon(_G.SelectWeapon);
+            vim2:CaptureController()
+            vim2:ClickButton1(Vector2.new(851, 158));
 			local e = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool");
 			local K = e.ToolTip;
 			if K == "Blox Fruit" then
@@ -440,6 +444,8 @@ G.KillSea = function(I, e)
 			PosMon = (I:GetAttribute("Locked")).Position;
 			BringEnemy();
 			EquipWeapon(_G.SelectWeapon);
+            vim2:CaptureController()
+            vim2:ClickButton1(Vector2.new(851, 158));
 			local e = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool");
 			local K = e.ToolTip;
 			if K == "Blox Fruit" then
@@ -914,7 +920,8 @@ UpdStFruit = function()
 		for I, e in next, plr.Backpack:GetChildren() do
 			StoreFruit = e:FindFirstChild("EatRemote", true);
 			if StoreFruit then
-				replicated.Remotes.CommF_:InvokeServer("StoreFruit", StoreFruit.Parent:GetAttribute("OriginalName"), plr.Backpack:FindFirstChild(e.Name));
+				local fruitName = StoreFruit.Parent:GetAttribute("OriginalName") or e.Name;
+				replicated.Remotes.CommF_:InvokeServer("StoreFruit", fruitName, e);
 			end;
 		end;
 	end;
@@ -1003,20 +1010,44 @@ getInfinity_Ability = function(I, e)
 			return;
 		end;
 		if I == "Soru" and e then
-			for I, K in next, getgc() do
-				if plr.Character.Soru then
-					if typeof(K) == "function" and (getfenv(K)).script == plr.Character.Soru then
-						for I, K in next, getupvalues(K) do
-							if typeof(K) == "table" then
-								repeat
-									wait(Sec);
-									K.LastUse = 0;
-								until not e or plr.Character.Humanoid.Health <= 0;
-							end;
-						end;
-					end;
-				end;
-			end;
+			-- Method 1: getgc upvalue reset (original)
+			task.spawn(function()
+				while e and plr.Character and plr.Character:FindFirstChild("Soru") do
+					pcall(function()
+						for _, K in next, getgc() do
+							if typeof(K) == "function" then
+								local ok, script = pcall(function() return getfenv(K).script end)
+								if ok and script == plr.Character.Soru then
+									for _, upval in next, getupvalues(K) do
+										if typeof(upval) == "table" and upval.LastUse ~= nil then
+											upval.LastUse = 0
+										end
+									end
+								end
+							end
+						end
+					end)
+					task.wait(Sec or 0.1)
+				end
+			end)
+			-- Method 2: Direct cooldown property bypass
+			task.spawn(function()
+				while e and plr.Character and plr.Character:FindFirstChild("Soru") do
+					pcall(function()
+						local soruTool = plr.Character:FindFirstChild("Soru")
+						if soruTool then
+							for _, obj in pairs(soruTool:GetDescendants()) do
+								if obj:IsA("NumberValue") or obj:IsA("IntValue") then
+									if obj.Name:lower():find("cooldown") or obj.Name:lower():find("lastuse") or obj.Name:lower():find("delay") then
+										obj.Value = 0
+									end
+								end
+							end
+						end
+					end)
+					task.wait(Sec or 0.1)
+				end
+			end)
 		elseif I == "Energy" and e then
 			plr.Character.Energy.Changed:connect(function()
 				if e then
@@ -4078,7 +4109,7 @@ v2:AddDropdown({
 	Name = "Select Material",
 	Options = MaterialList,
 
-	Default = GetSetting("SelectMaterial_Save", nil),
+	Default = GetSetting("SelectMaterial_Save", "Scrap Metal"),
 	Multi = false,
 	Callback = function(I)
 		(getgenv()).SelectMaterial = I
@@ -4104,6 +4135,7 @@ v2:AddToggle({
 })
 
 spawn(function()
+	local Pos = CFrame.new(0, 20, 0);
 	local function I(I, e)
 		if I:FindFirstChild("Humanoid") and (I:FindFirstChild("HumanoidRootPart") and I.Humanoid.Health > 0) then
 			if I.Name == e then
@@ -4471,13 +4503,41 @@ task.spawn(function()
                 end
                 local specificBoss = workspace:FindFirstChild("Enemies") and workspace.Enemies:FindFirstChild(_G.FindBoss) or workspace:FindFirstChild(_G.FindBoss)
                 if specificBoss and specificBoss:FindFirstChild("Humanoid") and specificBoss.Humanoid.Health > 0 then
-                    GoToBoss(specificBoss)
+                    local bossHRP = specificBoss:FindFirstChild("HumanoidRootPart") or specificBoss:FindFirstChild("Torso")
+                    repeat
+                        task.wait(0.1)
+                        if not _G.AutoBoss or not _G.FindBoss then break end
+                        if not specificBoss.Parent or specificBoss.Humanoid.Health <= 0 then break end
+                        local charX = game.Players.LocalPlayer.Character
+                        local hrpX = charX and charX:FindFirstChild("HumanoidRootPart")
+                        if hrpX and bossHRP then
+                            local d = (hrpX.Position - bossHRP.Position).Magnitude
+                            if d > 25 then _tp(bossHRP.CFrame * CFrame.new(0, 22, 0)) end
+                            EquipWeapon(_G.SelectWeapon)
+                            G.Kill(specificBoss, true)
+                        end
+                    until false
                 elseif PosB then
                     if _tp then _tp(PosB) else char.HumanoidRootPart.CFrame = PosB end
                 end
             elseif _G.FarmAllBoss then
                 if _G.CurrentTargetBoss then
-                    GoToBoss(_G.CurrentTargetBoss)
+                    local bossHRP = _G.CurrentTargetBoss:FindFirstChild("HumanoidRootPart") or _G.CurrentTargetBoss:FindFirstChild("Torso")
+                    if bossHRP and _G.CurrentTargetBoss:FindFirstChild("Humanoid") and _G.CurrentTargetBoss.Humanoid.Health > 0 then
+                        repeat
+                            task.wait(0.1)
+                            if not _G.FarmAllBoss then break end
+                            if not _G.CurrentTargetBoss.Parent or _G.CurrentTargetBoss.Humanoid.Health <= 0 then break end
+                            local charX = game.Players.LocalPlayer.Character
+                            local hrpX = charX and charX:FindFirstChild("HumanoidRootPart")
+                            if hrpX then
+                                local d = (hrpX.Position - bossHRP.Position).Magnitude
+                                if d > 25 then _tp(bossHRP.CFrame * CFrame.new(0, 22, 0)) end
+                                EquipWeapon(_G.SelectWeapon)
+                                G.Kill(_G.CurrentTargetBoss, true)
+                            end
+                        until false
+                    end
                 end
             end
         end)
@@ -4930,14 +4990,46 @@ v4:AddToggle({
 	Default = true,
 	Callback = function(I)
 		_G.WalkWater_Part = I;
-		local e = (game:GetService("Workspace")).Map["WaterBase-Plane"];
-		if _G.WalkWater_Part then
-			e.Size = Vector3.new(1000, 112, 1000);
-		else
-			e.Size = Vector3.new(1000, 80, 1000);
-		end;
+		if not _G.WalkWater_Part then
+			if _G.WaterWalkPart then
+				_G.WaterWalkPart:Destroy()
+				_G.WaterWalkPart = nil
+			end
+		end
 	end,
 });
+
+task.spawn(function()
+    while task.wait() do
+        if _G.WalkWater_Part then
+            pcall(function()
+                local char = game.Players.LocalPlayer.Character
+                local hrp = char and char:FindFirstChild("HumanoidRootPart")
+                if hrp then
+                    if not _G.WaterWalkPart then
+                        local part = Instance.new("Part")
+                        part.Name = "WaterWalkPart"
+                        part.Size = Vector3.new(7, 1, 7)
+                        part.Anchored = true
+                        part.CanCollide = true
+                        part.Transparency = 1
+                        part.Parent = workspace
+                        _G.WaterWalkPart = part
+                    end
+                    local ray = Workspace:Raycast(hrp.Position, Vector3.new(0, -80, 0))
+                    local y = hrp.Position.Y
+                    if ray then y = ray.Position.Y + 0.6 end
+                    _G.WaterWalkPart.CFrame = CFrame.new(hrp.Position.X, y, hrp.Position.Z)
+                end
+            end)
+        else
+            if _G.WaterWalkPart then
+                _G.WaterWalkPart:Destroy()
+                _G.WaterWalkPart = nil
+            end
+        end
+    end
+end)
 v4:AddTextBox({
     Title = "Bring Mobs Range",
     PlaceHolder = "235",
@@ -5041,16 +5133,18 @@ spawn(function()
     local runService = game:GetService("RunService")
     runService.Stepped:Connect(function()
         pcall(function()
-            if player.Character and _G.NoClip then
-                for _, part in pairs(player.Character:GetDescendants()) do
-                    if part:IsA("BasePart") then
-                        part.CanCollide = false
+            if player.Character then
+                if _G.NoClip then
+                    for _, part in pairs(player.Character:GetDescendants()) do
+                        if part:IsA("BasePart") then
+                            part.CanCollide = false
+                        end
                     end
-                end
-            elseif player.Character and not _G.NoClip then
-                for _, part in pairs(player.Character:GetDescendants()) do
-                    if part:IsA("BasePart") then
-                        part.CanCollide = true
+                elseif not shouldTween then
+                    for _, part in pairs(player.Character:GetDescendants()) do
+                        if part:IsA("BasePart") then
+                            part.CanCollide = true
+                        end
                     end
                 end
             end
@@ -5265,30 +5359,38 @@ task.spawn(function()
 
                 if equippedTool then
                     local maxLaunch = FishingClientConfig.Rod.MaxLaunchDistance
-                    local waterHeight = GetWaterHeight(hrp.Position)
+                    local waterHeight = GetWaterHeight and GetWaterHeight(hrp.Position) or hrp.Position.Y
                     
-                    local rayOrigin = char.Head.Position
+                    local rayOrigin = char.Head and char.Head.Position or hrp.Position
                     local rayDirection = hrp.CFrame.LookVector * maxLaunch
                     
-                    local ignoreList = {char, Workspace.Characters, Workspace.Enemies}
-                    local _, hitPos = Workspace:FindPartOnRayWithIgnoreList(Ray.new(rayOrigin, rayDirection), ignoreList)
+                    local raycastParams = RaycastParams.new()
+                    raycastParams.FilterDescendantsInstances = {char, Workspace:FindFirstChild("Characters"), Workspace:FindFirstChild("Enemies")}
+                    raycastParams.FilterType = Enum.RaycastFilterType.Exclude
+                    local rayResult = Workspace:Raycast(rayOrigin, rayDirection, raycastParams)
                     
-                    local targetPos = hitPos and Vector3.new(hitPos.X, math.max(hitPos.Y, waterHeight), hitPos.Z)
+                    local targetPos
+                    if rayResult then
+                        targetPos = Vector3.new(rayResult.Position.X, math.max(rayResult.Position.Y, waterHeight), rayResult.Position.Z)
+                    else
+                        targetPos = hrp.Position + hrp.CFrame.LookVector * maxLaunch
+                        targetPos = Vector3.new(targetPos.X, waterHeight, targetPos.Z)
+                    end
                     
                     local state = equippedTool:GetAttribute("State")
                     local serverState = equippedTool:GetAttribute("ServerState")
+                    local toolState = equippedTool:GetAttribute("ToolState")
 
-                    if targetPos and (state == "ReeledIn" or serverState == "ReeledIn") then
+                    if targetPos and (state == "ReeledIn" or serverState == "ReeledIn" or toolState == "ReeledIn" or (state == nil and serverState == nil)) then
                         FishingRequest:InvokeServer("StartCasting")
                         task.wait()
                         FishingRequest:InvokeServer("CastLineAtLocation", targetPos, 100, true)
                     
-                    elseif serverState == "Biting" then
+                    elseif serverState == "Biting" or state == "Biting" or toolState == "Biting" then
                         FishingRequest:InvokeServer("Catching", true)
                         task.wait(0.1)
                         FishingRequest:InvokeServer("Catch", 1)
                         
-
                         bearlib:Notify({
                             Title = "Auto Fish",
                             Message = "New item caught",
@@ -5501,7 +5603,16 @@ task.spawn(function()
         if _G.AutoFishingQuest then
             pcall(function()
                 if not HasQuest() then
-                    JobsRemote:InvokeServer("FishingNPC", "Angler", "AskQuest")
+                    local char = Players.LocalPlayer.Character
+                    local hrp = char and char:FindFirstChild("HumanoidRootPart")
+                    if hrp then
+                        local anglerPos = CFrame.new(-13535, 110, -7700)
+                        if (hrp.Position - anglerPos.Position).Magnitude > 50 then
+                            _tp(anglerPos)
+                            task.wait(1)
+                        end
+                        JobsRemote:InvokeServer("FishingNPC", "Angler", "AskQuest")
+                    end
                 end
             end)
         end
@@ -5519,7 +5630,9 @@ v5:AddToggle({
 
         if Value then
             pcall(function()
-                JobsRemote:InvokeServer("FishingNPC", "FinishQuest")
+                if HasQuest() then
+                    JobsRemote:InvokeServer("FishingNPC", "FinishQuest")
+                end
             end)
         end
     end
@@ -5529,7 +5642,9 @@ task.spawn(function()
     while task.wait(5) do
         if _G.AutoQuestComplete then
             pcall(function()
-                JobsRemote:InvokeServer("FishingNPC", "FinishQuest")
+                if HasQuest() then
+                    JobsRemote:InvokeServer("FishingNPC", "FinishQuest")
+                end
             end)
         end
     end
@@ -5578,6 +5693,43 @@ task.spawn(function()
         if _G.AutoSkillZ then
             pcall(function()
                 ToolAbilities:InvokeServer("Z", true)
+            end)
+        end
+    end
+end)
+
+v5:AddToggle({
+    Name = "Auto Collect Chest (Fishing)",
+    Default = GetSetting("Fish_AutoChest", false),
+    Callback = function(Value)
+        _G.AutoFishChest = Value
+        _G.SaveData["Fish_AutoChest"] = Value
+        SaveSettings()
+    end
+})
+
+task.spawn(function()
+    while task.wait(1) do
+        if _G.AutoFishChest then
+            pcall(function()
+                local CollectionService = game:GetService("CollectionService")
+                local Chests = CollectionService:GetTagged("_ChestTagged")
+                local char = Players.LocalPlayer.Character
+                local hrp = char and char:FindFirstChild("HumanoidRootPart")
+                if not hrp then return end
+                local minDist, nearestChest = math.huge, nil
+                for _, chest in pairs(Chests) do
+                    if not chest:GetAttribute("IsDisabled") then
+                        local dist = (chest:GetPivot().Position - hrp.Position).Magnitude
+                        if dist < minDist then
+                            minDist = dist
+                            nearestChest = chest
+                        end
+                    end
+                end
+                if nearestChest then
+                    _tp(nearestChest:GetPivot())
+                end
             end)
         end
     end
@@ -6496,17 +6648,54 @@ if World3 then
     task.spawn(function()
         while task.wait(1) do
             if _G.Auto_Soul_Guitar then
-                local questStatus = replicated.Remotes.CommF_:InvokeServer("GuitarPuzzleProgress", "Check")
-                if questStatus then
-                    local status = "Unknown"
-                    if questStatus.Swamp == false then status = "Quest 1: Swamp"
-                    elseif questStatus.Gravestones == false then status = "Quest 2: Gravestones"
-                    elseif questStatus.Ghost == false then status = "Quest 3: Ghost"
-                    elseif questStatus.Trophies == false then status = "Quest 4: Trophies"
-                    elseif questStatus.Pipes == false then status = "Quest 5: Pipes"
-                    else status = "Final Step/Complete" end
-                    SoulGuitarStatus:SetDesc(status)
-                end
+                pcall(function()
+                    local questStatus = replicated.Remotes.CommF_:InvokeServer("GuitarPuzzleProgress", "Check")
+                    if not questStatus then return end
+
+                    -- Quest 1: Swamp
+                    if questStatus.Swamp == false then
+                        local swampNPC = workspace:FindFirstChild("Enemies") and workspace.Enemies:FindFirstChild("Swamp NPC") or workspace:FindFirstChild("Swamp NPC")
+                        if swampNPC and swampNPC:FindFirstChild("HumanoidRootPart") then
+                            _tp(swampNPC.HumanoidRootPart.CFrame)
+                            task.wait(0.3)
+                            replicated.Remotes.CommF_:InvokeServer("GuitarPuzzle", "Swamp")
+                        else
+                            _tp(CFrame.new(-5023.3833007812, 28.652032852173, 4332.3818359375))
+                        end
+                        return
+                    end
+
+                    -- Quest 2: Gravestones
+                    if questStatus.Gravestones == false then
+                        replicated.Remotes.CommF_:InvokeServer("GuitarPuzzle", "Gravestones")
+                        return
+                    end
+
+                    -- Quest 3: Ghost
+                    if questStatus.Ghost == false then
+                        local ghost = workspace:FindFirstChild("Enemies") and workspace.Enemies:FindFirstChild("Soul Guitar Ghost") or workspace:FindFirstChild("Ghost")
+                        if ghost and ghost:FindFirstChild("Humanoid") and ghost.Humanoid.Health > 0 then
+                            G.Kill(ghost, true)
+                        else
+                            _tp(CFrame.new(-5023.3833007812, 28.652032852173, 4332.3818359375))
+                        end
+                        return
+                    end
+
+                    -- Quest 4: Trophies
+                    if questStatus.Trophies == false then
+                        replicated.Remotes.CommF_:InvokeServer("GuitarPuzzle", "Trophies")
+                        return
+                    end
+
+                    -- Quest 5: Pipes
+                    if questStatus.Pipes == false then
+                        replicated.Remotes.CommF_:InvokeServer("GuitarPuzzle", "Pipes")
+                        return
+                    end
+
+                    SoulGuitarStatus:SetDesc("Final Step/Complete")
+                end)
             else
                 SoulGuitarStatus:SetDesc("Disabled")
             end
@@ -6916,14 +7105,22 @@ v6:AddToggle({
 
 
 task.spawn(function()
+    local wHeld = false
     while task.wait() do
         pcall(function()
             if _G.AutoPressW then
                 local char = game.Players.LocalPlayer.Character
                 local hum = char and char:FindFirstChild("Humanoid")
-                if hum and hum.Sit == true then
+                if hum and hum.Sit == true and not wHeld then
                     game:GetService("VirtualInputManager"):SendKeyEvent(true, "W", false, game)
+                    wHeld = true
+                elseif (not hum or hum.Sit ~= true) and wHeld then
+                    game:GetService("VirtualInputManager"):SendKeyEvent(false, "W", false, game)
+                    wHeld = false
                 end
+            elseif wHeld then
+                game:GetService("VirtualInputManager"):SendKeyEvent(false, "W", false, game)
+                wHeld = false
             end
         end)
     end
@@ -10855,7 +11052,7 @@ local function UpdateFruitESP()
                     textLabel.TextYAlignment = Enum.TextYAlignment.Top
                     textLabel.BackgroundTransparency = 1
                     textLabel.TextStrokeTransparency = 0.5
-                    textLabel.TextColor3 = Color3.new(255, 255, 255)
+                    textLabel.TextColor3 = Color3.new(1, 0, 0)
                     
                     local distance = round((game.Players.LocalPlayer.Character.Head.Position - obj.Handle.Position).Magnitude / 3)
                     textLabel.Text = obj.Name .. "\n" .. distance .. "M"
@@ -12649,3 +12846,202 @@ v12:AddToggle({
         end)
     end
 })
+
+-- ============================================
+-- AUTO COMBAT v2 (PvP/Player tab)
+-- ============================================
+v12:AddSection({"Auto Combat v2"})
+
+_G.AutoCombatV2 = _G.AutoCombatV2 or false
+_G.CombatV2Range = _G.CombatV2Range or 60
+_G.CombatV2UseSkills = _G.CombatV2UseSkills or true
+
+v12:AddToggle({
+    Name = "Auto Combat v2",
+    Default = GetSetting("AutoCombatV2_Save", false),
+    Callback = function(Value)
+        _G.AutoCombatV2 = Value
+        _G.SaveData["AutoCombatV2_Save"] = Value
+        SaveSettings()
+    end
+})
+
+v12:AddSlider({
+    Name = "Combat Range",
+    Min = 10,
+    Max = 200,
+    Default = 60,
+    Increment = 10,
+    Callback = function(Value)
+        _G.CombatV2Range = Value
+        _G.SaveData["CombatV2Range_Save"] = Value
+        SaveSettings()
+    end
+})
+
+task.spawn(function()
+    while task.wait(0.3) do
+        if _G.AutoCombatV2 then
+            pcall(function()
+                local plr = game.Players.LocalPlayer
+                local char = plr.Character
+                local hrp = char and char:FindFirstChild("HumanoidRootPart")
+                local hum = char and char:FindFirstChildOfClass("Humanoid")
+                if not hrp or not hum or hum.Health <= 0 then return end
+
+                local target = nil
+                local minDist = _G.CombatV2Range
+
+                for _, p in ipairs(game.Players:GetPlayers()) do
+                    if p ~= plr and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                        local h = p.Character:FindFirstChildOfClass("Humanoid")
+                        if h and h.Health > 0 then
+                            local d = (hrp.Position - p.Character.HumanoidRootPart.Position).Magnitude
+                            if d < minDist then
+                                minDist = d
+                                target = p.Character
+                            end
+                        end
+                    end
+                end
+
+                for _, e in pairs(workspace.Enemies:GetChildren()) do
+                    if e:FindFirstChild("HumanoidRootPart") and e:FindFirstChildOfClass("Humanoid") and e.Humanoid.Health > 0 then
+                        local d = (hrp.Position - e.HumanoidRootPart.Position).Magnitude
+                        if d < minDist then
+                            minDist = d
+                            target = e
+                        end
+                    end
+                end
+
+                if target then
+                    local targetHRP = target:FindFirstChild("HumanoidRootPart")
+                    if targetHRP then
+                        local d = (hrp.Position - targetHRP.Position).Magnitude
+                        if d > 25 then
+                            _tp(targetHRP.CFrame * CFrame.new(0, 20, 0))
+                        end
+                        EquipWeapon(_G.SelectWeapon)
+                        vim2:CaptureController()
+                        vim2:ClickButton1(Vector2.new(851, 158))
+                        if _G.CombatV2UseSkills then
+                            for _, key in ipairs({"Z", "X", "C", "V"}) do
+                                pcall(function()
+                                    vim1:SendKeyEvent(true, key, false, game)
+                                    task.wait(0.1)
+                                    vim1:SendKeyEvent(false, key, false, game)
+                                end)
+                            end
+                        end
+                        G.Kill(target, true)
+                    end
+                end
+            end)
+        end
+    end
+end)
+
+-- ============================================
+-- SEA EVENT COMBAT (Sea Event tab)
+-- ============================================
+v6:AddSection({"Sea Event Combat"})
+
+_G.SeaEventCombat = _G.SeaEventCombat or false
+
+v6:AddToggle({
+    Name = "Auto Sea Event Combat",
+    Default = GetSetting("SeaEventCombat_Save", false),
+    Callback = function(Value)
+        _G.SeaEventCombat = Value
+        _G.SaveData["SeaEventCombat_Save"] = Value
+        SaveSettings()
+    end
+})
+
+task.spawn(function()
+    while task.wait(1) do
+        if _G.SeaEventCombat then
+            pcall(function()
+                local seaBeasts = workspace:FindFirstChild("SeaBeasts")
+                if seaBeasts then
+                    for _, beast in pairs(seaBeasts:GetChildren()) do
+                        if beast:FindFirstChild("HumanoidRootPart") and beast:FindFirstChildOfClass("Humanoid") and beast.Humanoid.Health > 0 then
+                            local char = game.Players.LocalPlayer.Character
+                            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+                            if hrp then
+                                local d = (hrp.Position - beast.HumanoidRootPart.Position).Magnitude
+                                if d > 100 then
+                                    _tp(beast.HumanoidRootPart.CFrame * CFrame.new(0, 50, 0))
+                                end
+                                EquipWeapon(_G.SelectWeapon)
+                                G.Kill(beast, true)
+                            end
+                        end
+                    end
+                end
+
+                for _, e in pairs(workspace.Enemies:GetChildren()) do
+                    if (e.Name:find("Brigade") or e.Name:find("Guardian") or e.Name:find("Beast Hunter")) and e:FindFirstChild("HumanoidRootPart") then
+                        local char = game.Players.LocalPlayer.Character
+                        local hrp = char and char:FindFirstChild("HumanoidRootPart")
+                        if hrp then
+                            local d = (hrp.Position - e.HumanoidRootPart.Position).Magnitude
+                            if d > 100 then
+                                _tp(e.HumanoidRootPart.CFrame * CFrame.new(0, 30, 0))
+                            end
+                            EquipWeapon(_G.SelectWeapon)
+                            G.Kill(e, true)
+                        end
+                    end
+                end
+            end)
+        end
+    end
+end)
+
+-- ============================================
+-- SEA 1 SECRET LEVEL AUTO COMPLETE (Quests tab)
+-- ============================================
+v3:AddSection({"Sea 1 Secret Level"})
+
+_G.AutoSea1Secret = _G.AutoSea1Secret or false
+
+v3:AddToggle({
+    Name = "Auto Complete Sea 1 Secret Level",
+    Default = GetSetting("AutoSea1Secret_Save", false),
+    Callback = function(Value)
+        _G.AutoSea1Secret = Value
+        _G.SaveData["AutoSea1Secret_Save"] = Value
+        SaveSettings()
+    end
+})
+
+task.spawn(function()
+    while task.wait(2) do
+        if _G.AutoSea1Secret then
+            pcall(function()
+                local plr = game.Players.LocalPlayer
+                local char = plr.Character
+                local hrp = char and char:FindFirstChild("HumanoidRootPart")
+                if not hrp then return end
+
+                local remote = replicated.Remotes.CommF_
+                local secretStatus = remote:InvokeServer("SecretLevel", "Check")
+                
+                if secretStatus == false or secretStatus == nil then
+                    remote:InvokeServer("SecretLevel", "Start")
+                    remote:InvokeServer("SecretLevel", "Enter")
+                end
+
+                if workspace:FindFirstChild("SecretLevel") or workspace:FindFirstChild("SecretIsland") then
+                    for _, e in pairs(workspace.Enemies:GetChildren()) do
+                        if e:FindFirstChild("HumanoidRootPart") and e:FindFirstChildOfClass("Humanoid") and e.Humanoid.Health > 0 then
+                            G.Kill(e, true)
+                        end
+                    end
+                end
+            end)
+        end
+    end
+end)
