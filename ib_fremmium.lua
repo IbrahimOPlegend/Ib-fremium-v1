@@ -3527,7 +3527,10 @@ local function UseAllCategorySkills()
             if charTool and charTool.ToolTip == toolType then tool = charTool end
         end
         if tool then
-            game.Players.LocalPlayer.Character.Humanoid:EquipTool(tool)
+            local char = game.Players.LocalPlayer.Character
+            if char and char:FindFirstChild("Humanoid") then
+                char.Humanoid:EquipTool(tool)
+            end
             task.wait(0.1)
             for i = 1, 3 do
                 VirtualUser:CaptureController()
