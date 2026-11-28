@@ -319,9 +319,8 @@ local w = {
 		Ghost = CFrame.new(5251, 5, 1111),
 	};
 EquipWeapon = function(I)
-		if not I then
-			return;
-		end;
+		if not I then return end
+		if not plr.Character or not plr.Character:FindFirstChild("Humanoid") then return end
 		if plr.Backpack:FindFirstChild(I) then
 			plr.Character.Humanoid:EquipTool(plr.Backpack:FindFirstChild(I));
 		end;
@@ -403,7 +402,7 @@ G.Kill = function(I, e)
     vim2:CaptureController()
     vim2:ClickButton1(Vector2.new(851, 158))
 
-	local tool = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool")
+local tool = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool")
 	if not tool then return end
 
 
@@ -419,8 +418,8 @@ G.Kill2 = function(I, e)
 			EquipWeapon(_G.SelectWeapon);
             vim2:CaptureController()
             vim2:ClickButton1(Vector2.new(851, 158));
-			local e = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool");
-			local K = e.ToolTip;
+			local e = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool");
+			local K = e and e.ToolTip;
 			if K == "Blox Fruit" then
 				_tp((I.HumanoidRootPart.CFrame * CFrame.new(0, 10, 0)) * CFrame.Angles(0, math.rad(90), 0));
 			else
@@ -450,8 +449,8 @@ G.KillSea = function(I, e)
 			EquipWeapon(_G.SelectWeapon);
             vim2:CaptureController()
             vim2:ClickButton1(Vector2.new(851, 158));
-			local e = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool");
-			local K = e.ToolTip;
+			local e = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool");
+			local K = e and e.ToolTip;
 			if K == "Blox Fruit" then
 				_tp((I.HumanoidRootPart.CFrame * CFrame.new(0, 10, 0)) * CFrame.Angles(0, math.rad(90), 0));
 			else
@@ -953,22 +952,54 @@ DropFruits = function()
 			if string.find(e.Name, "Fruit") then
 				EquipWeapon(e.Name);
 				wait(.1);
-				if plr.PlayerGui.Main.Dialogue.Visible == true then
-					plr.PlayerGui.Main.Dialogue.Visible = false;
-				end;
+				pcall(function()
+					local hudRoot = plr.PlayerGui:FindFirstChild("HUDRoot")
+					if hudRoot then
+						local root = hudRoot:FindFirstChild("Root")
+						if root then
+							local hud = root:FindFirstChild("HUD")
+							if hud then
+								local coreSafeArea = hud:FindFirstChild("CoreSafeArea")
+								if coreSafeArea then
+									local dialogue = coreSafeArea:FindFirstChild("Dialogue")
+									if dialogue then dialogue.Visible = false end
+								end
+							end
+						end
+					end
+				end);
 				EquipWeapon(e.Name);
-				(plr.Character:FindFirstChild(e.Name)).EatRemote:InvokeServer("Drop");
+				local fruitTool = plr.Character and plr.Character:FindFirstChild(e.Name);
+				if fruitTool and fruitTool:FindFirstChild("EatRemote") then
+					fruitTool.EatRemote:InvokeServer("Drop");
+				end;
 			end;
 		end;
 		for I, e in pairs(plr.Character:GetChildren()) do
 			if string.find(e.Name, "Fruit") then
 				EquipWeapon(e.Name);
 				wait(.1);
-				if plr.PlayerGui.Main.Dialogue.Visible == true then
-					plr.PlayerGui.Main.Dialogue.Visible = false;
-				end;
+				pcall(function()
+					local hudRoot = plr.PlayerGui:FindFirstChild("HUDRoot")
+					if hudRoot then
+						local root = hudRoot:FindFirstChild("Root")
+						if root then
+							local hud = root:FindFirstChild("HUD")
+							if hud then
+								local coreSafeArea = hud:FindFirstChild("CoreSafeArea")
+								if coreSafeArea then
+									local dialogue = coreSafeArea:FindFirstChild("Dialogue")
+									if dialogue then dialogue.Visible = false end
+								end
+							end
+						end
+					end
+				end);
 				EquipWeapon(e.Name);
-				(plr.Character:FindFirstChild(e.Name)).EatRemote:InvokeServer("Drop");
+				local fruitTool = plr.Character and plr.Character:FindFirstChild(e.Name);
+				if fruitTool and fruitTool:FindFirstChild("EatRemote") then
+					fruitTool.EatRemote:InvokeServer("Drop");
+				end;
 			end;
 		end;
 	end;
@@ -1207,23 +1238,37 @@ _tp(I)
 end
 
 notween = function(I)
-plr.Character.HumanoidRootPart.CFrame = I
+    if not plr.Character or not plr.Character:FindFirstChild("HumanoidRootPart") then return end
+    plr.Character.HumanoidRootPart.CFrame = I
 end
 
 
 function BTP(I)
 	local e = game.Players.LocalPlayer;
+	if not e.Character or not e.Character:FindFirstChild("HumanoidRootPart") then return end
 	local K = e.Character.HumanoidRootPart;
-	local n = e.Character.Humanoid;
-	local d = e.PlayerGui.Main;
+	local n = e.Character:FindFirstChild("Humanoid");
+	if not n then return end
+	local d = e.PlayerGui:FindFirstChild("HUDRoot");
+	if not d then return end
+	local root = d:FindFirstChild("Root");
+	if not root then return end
+	local hud = root:FindFirstChild("HUD");
+	if not hud then return end
+	local coreSafeArea = hud:FindFirstChild("CoreSafeArea");
+	if not coreSafeArea then return end
+	local questWindow = coreSafeArea:FindFirstChild("QuestWindow");
 	local z = I.Position;
 	local H = K.Position;
 
 	repeat
 		n.Health = 0;
 		K.CFrame = I;
-		d.Quest.Visible = false;
-		pcall(function() d.Dialogue.Visible = false end)
+		if questWindow then questWindow.Visible = false end
+		pcall(function()
+			local dialogue = coreSafeArea:FindFirstChild("Dialogue") or questWindow:FindFirstChild("Dialogue")
+			if dialogue then dialogue.Visible = false end
+		end)
 
 		if (K.Position - H).Magnitude > 1 then
 			H = K.Position;
@@ -4506,8 +4551,21 @@ task.spawn(function()
                 local char = game.Players.LocalPlayer.Character
                 if not char or not char:FindFirstChild("HumanoidRootPart") then return end
                 if _G.AutoAcceptQuest and Qname and Qdata and PosQBoss then
-                    local playerGui = game.Players.LocalPlayer.PlayerGui:FindFirstChild("Main") and game.Players.LocalPlayer.PlayerGui.Main:FindFirstChild("Quest")
-                    local hasQuest = playerGui and playerGui.Visible
+                    local playerGui = game.Players.LocalPlayer.PlayerGui:FindFirstChild("HUDRoot")
+                    local hasQuest = false
+                    if playerGui then
+                        local root = playerGui:FindFirstChild("Root")
+                        if root then
+                            local hud = root:FindFirstChild("HUD")
+                            if hud then
+                                local coreSafeArea = hud:FindFirstChild("CoreSafeArea")
+                                if coreSafeArea then
+                                    local questWindow = coreSafeArea:FindFirstChild("QuestWindow")
+                                    if questWindow then hasQuest = questWindow.Visible end
+                                end
+                            end
+                        end
+                    end
                     if not hasQuest then NeedQuest = true end
                 end
                 if NeedQuest then
@@ -7433,7 +7491,11 @@ if game.PlaceId == 7449423635 or game.PlaceId == 100117331123089 then
             if _G.Collect_Ember then
                 pcall(function()
                     if workspace:WaitForChild("AttachedAzureEmber") or workspace:WaitForChild("EmberTemplate") then
-                        notween((workspace:WaitForChild("EmberTemplate")):FindFirstChild("Part").CFrame)
+                        local ember = workspace:WaitForChild("EmberTemplate")
+                        local part = ember:FindFirstChild("Part")
+                        if part then
+                            notween(part.CFrame)
+                        end
                     else
                         _tp((workspace._WorldOrigin.Locations:FindFirstChild("Kitsune Island")).CFrame * CFrame.new(0, 500, 0))
                         replicated.Modules.Net["RF/KitsuneStatuePray"]:InvokeServer()
@@ -9968,7 +10030,20 @@ local RaidMobsStatus = v10:AddParagraph({
 task.spawn(function()
     while task.wait(1) do
         pcall(function()
-            local timer = plr.PlayerGui.Main.TopHUDList.RaidTimer
+            local hudRoot = plr.PlayerGui:FindFirstChild("HUDRoot")
+            local timer = nil
+            if hudRoot then
+                local root = hudRoot:FindFirstChild("Root")
+                if root then
+                    local hud = root:FindFirstChild("HUD")
+                    if hud then
+                        local topHUDList = hud:FindFirstChild("TopHUDList")
+                        if topHUDList then
+                            timer = topHUDList:FindFirstChild("RaidTimer")
+                        end
+                    end
+                end
+            end
             if timer and timer.Visible then
                 RaidTimerStatus:SetDesc("Active - " .. timer.Text)
             else
@@ -10142,7 +10217,20 @@ task.spawn(function()
     while task.wait(1) do
         if _G.AutoStartRaid then
             pcall(function()
-                local timer = plr.PlayerGui.Main.TopHUDList.RaidTimer
+                local hudRoot = plr.PlayerGui:FindFirstChild("HUDRoot")
+                local timer = nil
+                if hudRoot then
+                    local root = hudRoot:FindFirstChild("Root")
+                    if root then
+                        local hud = root:FindFirstChild("HUD")
+                        if hud then
+                            local topHUDList = hud:FindFirstChild("TopHUDList")
+                            if topHUDList then
+                                timer = topHUDList:FindFirstChild("RaidTimer")
+                            end
+                        end
+                    end
+                end
                 if timer and timer.Visible then return end
                 if not GetBP("Special Microchip") then return end
                 
@@ -10287,7 +10375,20 @@ task.spawn(function()
         end
         
         pcall(function()
-            local timer = plr.PlayerGui.Main.TopHUDList.RaidTimer
+            local hudRoot = plr.PlayerGui:FindFirstChild("HUDRoot")
+            local timer = nil
+            if hudRoot then
+                local root = hudRoot:FindFirstChild("Root")
+                if root then
+                    local hud = root:FindFirstChild("HUD")
+                    if hud then
+                        local topHUDList = hud:FindFirstChild("TopHUDList")
+                        if topHUDList then
+                            timer = topHUDList:FindFirstChild("RaidTimer")
+                        end
+                    end
+                end
+            end
             if not timer or not timer.Visible then 
                 RaidIslandStatus:SetDesc("Not in raid")
                 RaidMobsStatus:SetDesc("0")
@@ -12234,7 +12335,17 @@ v15:AddButton({
     Name = "Open Awakenings Expert",
     Callback = function()
         pcall(function()
-            plr.PlayerGui.Main.AwakeningToggler.Visible = true
+            local hudRoot = plr.PlayerGui:FindFirstChild("HUDRoot")
+            if hudRoot then
+                local root = hudRoot:FindFirstChild("Root")
+                if root then
+                    local hud = root:FindFirstChild("HUD")
+                    if hud then
+                        local awakeningToggler = hud:FindFirstChild("AwakeningToggler")
+                        if awakeningToggler then awakeningToggler.Visible = true end
+                    end
+                end
+            end
         end)
     end
 })
@@ -12245,7 +12356,17 @@ v15:AddButton({
     Callback = function()
         pcall(function()
             replicated.Remotes.CommF_:InvokeServer("getTitles", true)
-            plr.PlayerGui.Main.Titles.Visible = true
+            local hudRoot = plr.PlayerGui:FindFirstChild("HUDRoot")
+            if hudRoot then
+                local root = hudRoot:FindFirstChild("Root")
+                if root then
+                    local hud = root:FindFirstChild("HUD")
+                    if hud then
+                        local titles = hud:FindFirstChild("Titles")
+                        if titles then titles.Visible = true end
+                    end
+                end
+            end
         end)
     end
 })
