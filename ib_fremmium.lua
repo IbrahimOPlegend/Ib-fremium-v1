@@ -8,12 +8,12 @@ local Services = setmetatable({}, {
 
 
 local HttpService = Services.HttpService
-local FolderName = "Zyn Hub | Farm"
+local FolderName = "ZynHub_Farm"
 local FileName = "Settings.json"
 local FullPath = FolderName .. "/" .. FileName
 
 if makefolder and not isfolder(FolderName) then 
-    makefolder(FolderName) 
+    pcall(function() makefolder(FolderName) end)
 end
 
 _G.SaveData = _G.SaveData or {}
