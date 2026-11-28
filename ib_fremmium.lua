@@ -342,12 +342,14 @@ pcall(function()
     hookfunction((require((game:GetService("ReplicatedStorage")):WaitForChild("GuideModule"))).ChangeDisplayedNPC, function()
     end);
 end)
-hookfunction(error, function()
- 
-end);
-hookfunction(warn, function()
- 
-end);
+pcall(function()
+    hookfunction(error, function()
+    end);
+end)
+pcall(function()
+    hookfunction(warn, function()
+    end);
+end)
 local O = workspace:FindFirstChild("Rocks");
 if O then
 	O:Destroy();
