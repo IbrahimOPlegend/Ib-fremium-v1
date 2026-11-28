@@ -3541,7 +3541,7 @@ spawn(function()
 
                 else
                     local TargetData = GetTargetByLevel() 
-                    local QuestUI = plr.PlayerGui.Main.Quest
+                    local QuestUI = plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow
                     local hasQuest = QuestUI.Visible
 
 
@@ -3557,7 +3557,7 @@ spawn(function()
                                 task.wait(0.5)
 
                                 pcall(function()
-                                    local questUI = plr.PlayerGui.Main.Quest
+                                    local questUI = plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow
                                     if questUI and questUI.Visible then
                                         questUI.Visible = false
                                     end
@@ -3617,7 +3617,7 @@ spawn(function()
                 local hrp = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")  
                 if not hrp then return end  
                 
-                local QuestUI = plr.PlayerGui.Main.Quest      
+                local QuestUI = plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow      
                 local MOBS = {"Reborn Skeleton", "Living Zombie", "Demonic Soul", "Posessed Mummy"}
                 local npcPos = CFrame.new(-9516.99, 172.01, 6078.46)
 
@@ -3702,17 +3702,17 @@ spawn(function()
                 local plr = game.Players.LocalPlayer  
                 local Root = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")  
                 if not Root then return end  
-                local QuestTitle = plr.PlayerGui.Main.Quest.Container.QuestTitle.Title.Text      
+                local QuestTitle = plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Title_1.Text      
                 local Q = QuestNeta()  
                 if not string.find(QuestTitle, Q[5]) then game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("AbandonQuest") end      
-                if not plr.PlayerGui.Main.Quest.Visible then      
+                if not plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Visible then      
                     TeleportConditional(Root, Q[6], TELEPORT_DISTANCE_THRESHOLD)      
                     if (Root.Position - Q[6].Position).Magnitude <= 50 then      
                         task.wait(1.9)  
                         game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("StartQuest", Q[3], Q[2])
                         task.wait(0.5)
                         pcall(function()
-                            local questUI = plr.PlayerGui.Main.Quest
+                            local questUI = plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow
                             if questUI and questUI.Visible then
                                 questUI.Visible = false
                             end
@@ -3777,7 +3777,7 @@ spawn(function()
                 end  
 
                 local CAKE_MOBS = {"Cookie Crafter", "Cake Guard", "Baking Staff", "Head Baker"}  
-                if _G.AcceptQuest and not plr.PlayerGui.Main.Quest.Visible then  
+                if _G.AcceptQuest and not plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Visible then  
                     local questPos = CFrame.new(-1927.92, 37.80, -12842.54)  
                     TeleportConditional(hrp, questPos, TELEPORT_DISTANCE_THRESHOLD)  
                     if (hrp.Position - questPos.Position).Magnitude <= 40 then  
@@ -5495,7 +5495,7 @@ if World2 then
 
 
                         if bartiloProgress == 0 then
-                            local QuestUI = plr.PlayerGui.Main.Quest
+                            local QuestUI = plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow
 
                             if not QuestUI.Visible then
                                 _tp(CFrame.new(-456.28952, 73.0200958, 299.895966))
@@ -5505,7 +5505,7 @@ if World2 then
                                 end
                             else
 
-                                if string.find(QuestUI.Container.QuestTitle.Title.Text, "Swan Pirates") then
+                                if string.find(QuestUI.Title_1.Text, "Swan Pirates") then
                                     local mob = GetConnectionEnemies("Swan Pirate")
                                     if mob then
                                         repeat
@@ -5832,27 +5832,27 @@ if World3 then
                     local K = CFrame.new(-10920.125, 624.20275878906, -10266.995117188);
                     local n = CFrame.new(-13277.568359375, 370.34185791016, -7821.1572265625);
                     local d = CFrame.new(-13493.12890625, 318.89553833008, -8373.7919921875);
-                    if plr.PlayerGui.Main.Quest.Visible == true and string.find(plr.PlayerGui.Main.Quest.Container.QuestTitle.Title.Text, "Defeat 50 Forest Pirates") then
+                    if plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Visible == true and string.find(plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Title_1.Text, "Defeat 50 Forest Pirates") then
                         local I = GetConnectionEnemies("Forest Pirate");
                         if I then
                             repeat
                                 wait();
                                 G.Kill(I, _G.AutoKenVTWO);
-                            until not _G.AutoKenVTWO or I.Humanoid.Health <= 0 or plr.PlayerGui.Main.Quest.Visible == false;
+                            until not _G.AutoKenVTWO or I.Humanoid.Health <= 0 or plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Visible == false;
                         else
                             _tp(n);
                         end;
-                    elseif plr.PlayerGui.Main.Quest.Visible == true then
+                    elseif plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Visible == true then
                         local I = GetConnectionEnemies("Captain Elephant");
                         if I then
                             repeat
                                 wait();
                                 G.Kill(I, _G.AutoKenVTWO);
-                            until not _G.AutoKenVTWO or I.Humanoid.Health <= 0 or plr.PlayerGui.Main.Quest.Visible == false;
+                            until not _G.AutoKenVTWO or I.Humanoid.Health <= 0 or plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Visible == false;
                         else
                             _tp(d);
                         end;
-                    elseif plr.PlayerGui.Main.Quest.Visible == false then
+                    elseif plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Visible == false then
                         replicated.Remotes.CommF_:InvokeServer("CitizenQuestProgress", "Citizen");
                         wait(.1);
                         replicated.Remotes.CommF_:InvokeServer("StartQuest", "CitizenQuest", 1);
@@ -5930,13 +5930,13 @@ if World3 then
             pcall(function()
                 if _G.CitizenQuest then
                     if Lv >= 1800 and (replicated.Remotes.CommF_:InvokeServer("CitizenQuestProgress")).KilledBandits == false then
-                        if string.find(plr.PlayerGui.Main.Quest.Container.QuestTitle.Title.Text, "Forest Pirate") and (string.find(plr.PlayerGui.Main.Quest.Container.QuestTitle.Title.Text, "50") and plr.PlayerGui.Main.Quest.Visible == true) then
+                        if string.find(plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Title_1.Text, "Forest Pirate") and (string.find(plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Title_1.Text, "50") and plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Visible == true) then
                             local I = GetConnectionEnemies("Forest Pirate");
                             if I then
                                 repeat
                                     task.wait();
                                     G.Kill(I, _G.CitizenQuest);
-                                until _G.CitizenQuest == false or not I.Parent or I.Humanoid.Health <= 0 or plr.PlayerGui.Main.Quest.Visible == false;
+                                until _G.CitizenQuest == false or not I.Parent or I.Humanoid.Health <= 0 or plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Visible == false;
                             else
                                 _tp(CFrame.new(-13206.452148438, 425.89199829102, -7964.5537109375));
                             end;
@@ -5949,12 +5949,12 @@ if World3 then
                         end;
                     elseif Lv >= 1800 and (replicated.Remotes.CommF_:InvokeServer("CitizenQuestProgress")).KilledBoss == false then
                         local I = GetConnectionEnemies("Captain Elephant");
-                        if plr.PlayerGui.Main.Quest.Visible and (string.find(plr.PlayerGui.Main.Quest.Container.QuestTitle.Title.Text, "Captain Elephant") and plr.PlayerGui.Main.Quest.Visible == true) then
+                        if plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Visible and (string.find(plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Title_1.Text, "Captain Elephant") and plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Visible == true) then
                             if I then
                                 repeat
                                     task.wait();
                                     G.Kill(I, _G.CitizenQuest);
-                                until _G.CitizenQuest == false or I.Humanoid.Health <= 0 or not I.Parent or plr.PlayerGui.Main.Quest.Visible == false;
+                                until _G.CitizenQuest == false or I.Humanoid.Health <= 0 or not I.Parent or plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Visible == false;
                             else
                                 _tp(CFrame.new(-13374.889648438, 421.27752685547, -8225.208984375));
                             end;
@@ -6002,8 +6002,8 @@ if World3 then
         while wait(Sec) do
             pcall(function()
                 if _G.FarmEliteHunt then
-                    if plr.PlayerGui.Main.Quest.Visible == true then
-                        if string.find(plr.PlayerGui.Main.Quest.Container.QuestTitle.Title.Text, "Diablo") or string.find(plr.PlayerGui.Main.Quest.Container.QuestTitle.Title.Text, "Urban") or string.find(plr.PlayerGui.Main.Quest.Container.QuestTitle.Title.Text, "Deandre") then
+                    if plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Visible == true then
+                        if string.find(plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Title_1.Text, "Diablo") or string.find(plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Title_1.Text, "Urban") or string.find(plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Title_1.Text, "Deandre") then
                             for I, e in pairs(replicated:GetChildren()) do
                                 if string.find(e.Name, "Diablo") or string.find(e.Name, "Urban") or string.find(e.Name, "Deandre") then
                                     _tp(e.HumanoidRootPart.CFrame);
@@ -6014,7 +6014,7 @@ if World3 then
                                     repeat
                                         wait();
                                         G.Kill(e, _G.FarmEliteHunt);
-                                    until not _G.FarmEliteHunt or plr.PlayerGui.Main.Quest.Visible == false or not e.Parent or e.Humanoid.Health <= 0;
+                                    until not _G.FarmEliteHunt or plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Visible == false or not e.Parent or e.Humanoid.Health <= 0;
                                 end;
                             end;
                         end;
@@ -6946,7 +6946,7 @@ if World3 then
         while wait(Sec) do
             if _G.DummyMan then
                 pcall(function()
-                    if plr.PlayerGui.Main.Quest.Visible == false then
+                    if plr.PlayerGui.HUDRoot.Root.HUD.CoreSafeArea.QuestWindow.Visible == false then
                         replicated.Remotes.CommF_:InvokeServer("ArenaTrainer")
                     else
                         local dummy = GetConnectionEnemies("Training Dummy")
