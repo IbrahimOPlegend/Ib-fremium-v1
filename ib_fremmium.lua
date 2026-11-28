@@ -54,7 +54,7 @@ local CollectionService = Services.CollectionService
 local ReplicatedStorage = Services.ReplicatedStorage
 
 local player = Players.LocalPlayer
-local commE = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("CommE")
+local commE = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("CommF_")
 
 _G.AutoKen = true
 
@@ -100,26 +100,21 @@ Lighting.FogEnd = 1e10
 do
     ply = Services.Players
     plr = ply.LocalPlayer
-    Root = plr.Character.HumanoidRootPart
     replicated = Services.ReplicatedStorage
-    Lv = plr.Data.Level.Value
     TeleportService = Services.TeleportService
     TW = Services.TweenService
-    Lighting = Services.Lighting
-    Enemies = workspace.Enemies
     vim1 = Services.VirtualInputManager
     vim2 = Services.VirtualUser
     TeamSelf = plr.Team
     RunSer = Services.RunService
     Stats = Services.Stats
-    Energy = plr.Character.Energy.Value
-    
+
 
     Boss = {}
     BringConnections = {}
     MaterialList = {}
     NPCList = {}
-    
+
 
     shouldTween = false
     SoulGuitar = false
@@ -140,6 +135,15 @@ repeat
     task.wait()
 until game:IsLoaded() and not (loading and loading.Visible)
 
+-- Wait for character to fully load before accessing character/data properties
+repeat task.wait() until plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+repeat task.wait() until plr.Data and plr.Data:FindFirstChild("Level")
+
+Root = plr.Character.HumanoidRootPart
+Lv = plr.Data.Level.Value
+Enemies = workspace.Enemies
+Energy = plr.Character.Energy.Value
+Lighting = Services.Lighting
 
 local placeId = game.PlaceId
 if placeId == 2753915549 or placeId == 85211729168715 then
@@ -1471,7 +1475,11 @@ QuestBeta = function()
 		};
 	end;
 QuestCheck = function()
-    local I = game.Players.LocalPlayer.Data.Level.Value
+    local playerData = game.Players.LocalPlayer:FindFirstChild("Data")
+    if not playerData or not playerData:FindFirstChild("Level") then
+        return
+    end
+    local I = playerData.Level.Value
     
 
     if World1 and I > 699 then
@@ -3335,7 +3343,16 @@ end)
 
 
 local function GetTargetByLevel()
-    local myLevel = game.Players.LocalPlayer.Data.Level.Value
+    local playerData = game.Players.LocalPlayer:FindFirstChild("Data")
+    if not playerData or not playerData:FindFirstChild("Level") then
+        return {
+            Name = "Isle Outlaw",
+            QuestArgs = {"StartQuest", "TikiQuest1", 1},
+            QuestPos = CFrame.new(-16546.748, 55.7216759, -172.865311),
+            FarmPos = CFrame.new(-16350, 45, -180)
+        }
+    end
+    local myLevel = playerData.Level.Value
     
 
 if myLevel >= 2575 then
@@ -5590,9 +5607,21 @@ v5:AddToggle({
 local function HasQuest()
     local playerGui = Players.LocalPlayer:FindFirstChild("PlayerGui")
     if playerGui then
-        local questGui = playerGui:FindFirstChild("Quest") or playerGui:FindFirstChild("QuestGui")
-        if questGui and questGui:FindFirstChild("Container") and questGui.Container:FindFirstChild("QuestTitle") then
-            return true
+        local hudRoot = playerGui:FindFirstChild("HUDRoot")
+        if hudRoot then
+            local root = hudRoot:FindFirstChild("Root")
+            if root then
+                local hud = root:FindFirstChild("HUD")
+                if hud then
+                    local coreSafeArea = hud:FindFirstChild("CoreSafeArea")
+                    if coreSafeArea then
+                        local questWindow = coreSafeArea:FindFirstChild("QuestWindow")
+                        if questWindow and questWindow.Visible then
+                            return true
+                        end
+                    end
+                end
+            end
         end
     end
     return false
