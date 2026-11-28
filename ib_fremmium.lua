@@ -334,12 +334,14 @@ weaponSc = function(I)
 			end;
 		end;
 	end;
-hookfunction(require((game:GetService("ReplicatedStorage")).Effect.Container.Death), function()
- 
-end);
-hookfunction((require((game:GetService("ReplicatedStorage")):WaitForChild("GuideModule"))).ChangeDisplayedNPC, function()
- 
-end);
+pcall(function()
+    hookfunction(require((game:GetService("ReplicatedStorage")).Effect.Container.Death), function()
+    end);
+end)
+pcall(function()
+    hookfunction((require((game:GetService("ReplicatedStorage")):WaitForChild("GuideModule"))).ChangeDisplayedNPC, function()
+    end);
+end)
 hookfunction(error, function()
  
 end);
@@ -5293,8 +5295,14 @@ local CoreGui = game:GetService("CoreGui")
 
 local FishReplicated = RS:WaitForChild("FishReplicated")
 local FishingRequest = FishReplicated:WaitForChild("FishingRequest")
-local FishingClientConfig = require(FishReplicated:WaitForChild("FishingClient"):WaitForChild("Config"))
-local GetWaterHeight = require(RS:WaitForChild("Util"):WaitForChild("GetWaterHeightAtLocation"))
+local FishingClientConfig
+local GetWaterHeight
+pcall(function()
+    FishingClientConfig = require(FishReplicated:WaitForChild("FishingClient"):WaitForChild("Config"))
+end)
+pcall(function()
+    GetWaterHeight = require(RS:WaitForChild("Util"):WaitForChild("GetWaterHeightAtLocation"))
+end)
 
 local Net = RS:WaitForChild("Modules"):WaitForChild("Net")
 local CraftRemote = Net:WaitForChild("RF/Craft")
