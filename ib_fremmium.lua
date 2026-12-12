@@ -539,27 +539,21 @@ G.Masgun = function(I, e)
 		end;
 	end;
 statsSetings = function(I, e)
-		if I == "Melee" then
-			if plr.Data.Points.Value ~= 0 then
-				replicated.Remotes.CommF_:InvokeServer("AddPoint", "Melee", e);
-			end;
-		elseif I == "Defense" then
-			if plr.Data.Points.Value ~= 0 then
-				replicated.Remotes.CommF_:InvokeServer("AddPoint", "Defense", e);
-			end;
-		elseif I == "Sword" then
-			if plr.Data.Points.Value ~= 0 then
-				replicated.Remotes.CommF_:InvokeServer("AddPoint", "Sword", e);
-			end;
-		elseif I == "Gun" then
-			if plr.Data.Points.Value ~= 0 then
-				replicated.Remotes.CommF_:InvokeServer("AddPoint", "Gun", e);
-			end;
-		elseif I == "Devil" then
-			if plr.Data.Points.Value ~= 0 then
-				replicated.Remotes.CommF_:InvokeServer("AddPoint", "Demon Fruit", e);
-			end;
-		end;
+		-- Guard against nil plr/replicated before setup finishes (errored at the AddPoint lines, e.g. "Gun")
+		local data = plr and plr:FindFirstChild("Data")
+		local points = data and data:FindFirstChild("Points")
+		if not points or points.Value == 0 then return end
+
+		local remotes = replicated and replicated:FindFirstChild("Remotes")
+		local remote = remotes and remotes:FindFirstChild("CommF_")
+		if not remote then return end
+
+		local statName = I == "Devil" and "Demon Fruit" or I
+		if statName ~= "Melee" and statName ~= "Defense" and statName ~= "Sword" and statName ~= "Gun" and statName ~= "Demon Fruit" then return end
+
+		pcall(function()
+			remote:InvokeServer("AddPoint", statName, e);
+		end)
 	end;
 
 
